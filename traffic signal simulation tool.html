@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Traffic Signal Simulation</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+}
+
+h1 {
+    text-align: center;
+    padding: 10px;
+}
+
+.container {
+    display: flex;
+    justify-content: space-around;
+    padding: 20px;
+}
+
+.road {
+    width: 180px;
+    height: 180px;
+    border: 3px solid #64748b;
+    position: relative;
+    background: #1e293b;
+}
+
+.signal {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 40px;
+    height: 120px;
+    background: black;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.light {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin: 5px auto;
+    background: #333;
+}
+
+.red { background: red; }
+.yellow { background: yellow; }
+.green { background: lime; }
+
+.stats {
+    margin-top: 20px;
+    text-align: center;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    background: #22c55e;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #16a34a;
+}
+
+.emergency {
+    background: #ef4444;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚦 Smart Traffic Signal Simulation</h1>
+
+<div class="container">
+
+    <div class="road" id="north">
+        <div class="signal" id="signal-north">
+            <div class="light red"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+        </div>
+        <p style="text-align:center">North</p>
+    </div>
+
+    <div class="road" id="south">
+        <div class="signal" id="signal-south">
+            <div class="light red"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+        </div>
+        <p style="text-align:center">South</p>
+    </div>
+
+    <div class="road" id="east">
+        <div class="signal" id="signal-east">
+            <div class="light red"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+        </div>
+        <p style="text-align:center">East</p>
+    </div>
+
+    <div class="road" id="west">
+        <div class="signal" id="signal-west">
+            <div class="light red"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+        </div>
+        <p style="text-align:center">West</p>
+    </div>
+
+</div>
+
+<div class="stats">
+    <h3>Traffic Density</h3>
+    <p id="density"></p>
+    <button onclick="toggleEmergency()" class="emergency">🚑 Emergency Mode</button>
+</div>
+
+<script>
+const directions = ["north", "south", "east", "west"];
+let densities = {};
+let emergency = false;
+let currentGreen = 0;
+
+// Initialize traffic density
+function generateTraffic() {
+    directions.forEach(dir => {
+        densities[dir] = Math.floor(Math.random() * 100);
+    });
+    updateStats();
+}
+
+// Update density display
+function updateStats() {
+    let text = "";
+    directions.forEach(d => {
+        text += `${d.toUpperCase()}: ${densities[d]} vehicles | `;
+    });
+    document.getElementById("density").innerText = text;
+}
+
+// Reset all signals to RED
+function resetSignals() {
+    directions.forEach(dir => {
+        const lights = document.querySelectorAll(`#signal-${dir} .light`);
+        lights.forEach(l => l.className = "light");
+        lights[0].classList.add("red");
+    });
+}
+
+// Set GREEN for a direction
+function setGreen(dir) {
+    resetSignals();
+    const lights = document.querySelectorAll(`#signal-${dir} .light`);
+    lights[2].classList.add("green");
+}
+
+// AI logic: choose highest traffic
+function chooseNextSignal() {
+    if (emergency) {
+        setGreen("north"); // emergency priority
+        return;
+    }
+
+    let maxDir = directions[0];
+    directions.forEach(dir => {
+        if (densities[dir] > densities[maxDir]) {
+            maxDir = dir;
+        }
+    });
+    setGreen(maxDir);
+}
+
+// Emergency toggle
+function toggleEmergency() {
+    emergency = !emergency;
+    alert(emergency ? "Emergency Mode Activated" : "Emergency Mode Deactivated");
+}
+
+// Main simulation loop
+setInterval(() => {
+    generateTraffic();
+    chooseNextSignal();
+}, 4000);
+
+// Initial state
+generateTraffic();
+setGreen("north");
+</script>
+
+</body>
+</html>
